@@ -101,7 +101,7 @@ const updateProduct = async (req, res) => {
         })
     }
 }
-//agregar imagen del producto 
+//agregar imagen nueva del producto sin eliminar las anteriores
 
 const addProductImages = async(req,res) => {
     try {
@@ -130,6 +130,8 @@ const addProductImages = async(req,res) => {
         })
     }
 }
+
+//borra una imagen concreta
 
 const deleteProducImage = async(req,res) => {
     try {
@@ -162,6 +164,8 @@ const deleteProducImage = async(req,res) => {
         return res.status(500).json({ message: "Error al eliminar la imagen" })
     }
 }
+
+//borra producto completo y tambhien sus imagenes
 
 const deleteProduct = async(req, res) => {
     try {
