@@ -68,4 +68,67 @@ const createProductt = async(req,res) => {
     }
 }
 
+//actualizar producto
+
+const updateProduct = async (req, res) => {
+    try {
+        const { id } = req.params
+        const { title, description } = req.body
+
+        const product = await Product.findById(id);
+
+        if(!product){
+            return res.status(404).json({
+                message: "Producto no encontrado"
+            });
+        }
+
+        if(title !== undefined) product.title = title
+        if(description !== undefined) product.description = description
+
+        if(req.files && req.files.length > 0){
+            await deleteManyImages(product.images)
+            const upload_images = mapUploadFiles(req.files)
+            product.images = upload_images
+        }
+
+        await product.save()
+
+        return res.status(200).json(product)
+    } catch (error) {
+        return res.status(500).json({
+            message: "Error al actualizar el producto"
+        })
+    }
+}
+//agregar imagen del producto 
+
+const addProductImages = async(req,res) => {
+    try {
+        const { id } = req.params
+        const product = await Product.findById(id)
+
+        if(!product){
+            return res.status(404).json({
+                message: "Producto no encontrado"
+            })
+        }
+
+        if(!req.files || req.files.length === 0){
+            return res.status(400).json({
+                message: "No se han enviado imagenes"
+            })
+        }
+
+        const upload_images = mapUploadFiles(req.files)
+        product.images.push(...upload_images);
+        await product.save();
+        return res.status(200).json(product)
+    } catch (error) {
+        return res.status(500).json({
+            message: "Error al añadir imagenes"
+        })
+    }
+}
+
 
