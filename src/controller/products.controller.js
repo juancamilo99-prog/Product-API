@@ -42,7 +42,7 @@ const getProductsById = async(req, res) => {
 
 //crear producto
 
-const createProductt = async(req,res) => {
+const createProduct = async(req,res) => {
     try {
         const { title, description } = req.body
         
@@ -131,4 +131,67 @@ const addProductImages = async(req,res) => {
     }
 }
 
+const deleteProducImage = async(req,res) => {
+    try {
+        const { id, imageId} = req.params
+        const product = await Product.findById(id)
 
+        if(!product){
+            return res.status(400).json({
+                message: "Producto no encontrado"
+            })
+        }
+
+        const imageToDelete = product.images.id(imageId)
+
+        if(! imageToDelete){
+            return res.status(404).json({
+                message: "Imagen no encontrada"
+            })
+        }
+
+        await deleteManyImages([imageToDelete])
+        product.images.pull(imageId)
+        await product.save();
+
+        return res.status(200).json({
+            message: "Imagen eliminada correctamente",
+            product
+        })
+    } catch (error) {
+        return res.status(500).json({ message: "Error al eliminar la imagen" })
+    }
+}
+
+const deleteProduct = async(req, res) => {
+    try {
+        const { id } = req.params
+        const product = await Product.findById(id)
+
+        if(!product){
+            return res.status(404).json({
+                message: "Producto no encontrado"
+            })
+        }
+
+        await deleteManyImages(product.images)
+        await Product.findByIdAndDelete(id)
+
+        return res.status(200).json({
+            message: "Producto e imagenes eliminados correctamente"
+        })
+    } catch (error) {
+        return res.status(500).json({ message: "Error al eliminar el producto" })
+    }
+}
+
+
+module.exports = {
+    getProducts,
+    getProductsById,
+    createProduct,
+    updateProduct,
+    addProductImages,
+    deleteProducImage,
+    deleteProduct
+}
