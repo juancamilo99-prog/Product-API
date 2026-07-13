@@ -147,7 +147,6 @@ PUT /products/:id
 DELETE /products/:id
 ```
 
-(Modifica las rutas si tus endpoints tienen otro prefijo.)
 
 ---
 
